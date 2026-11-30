@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hil-bench-readiness-health-monitor</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            background-color: #282828;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #555;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        pre {
+            background-color: #282828;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>hil-bench-readiness-health-monitor</h1>
+    <p>Pre-flight verifier checking ECU power, VLAN 73 Ethernet link status, and flasher locks before nightly runs.</p>
+    <textarea id="input" rows="10">
+{
+    "ecu_status": {
+        "power": true
+    },
+    "link_status": {
+        "vlan73": {
+            "status": "up"
+        }
+    },
+    "lock_status": {
+        "flasher_locks": false
+    }
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+    <script>
+        document.getElementById('run').addEventListener('click', runChecks);
+        window.onload = runChecks;
+
+        function runChecks() {
+            const input = document.getElementById('input').value;
+            const data = JSON.parse(input);
+            const output = document.getElementById('output');
+
+            const ecuPower = data.ecu_status.power;
+            const vlan73Link = data.link_status.vlan73.status === 'up';
+            const flasherLocks = !data.lock_status.flasher_locks;
+
+            output.textContent = JSON.stringify({
+                ecu_power: ecuPower,
+                vlan73_link: vlan73Link,
+                flasher_locks: flasherLocks
+            }, null, 2);
+        }
+    </script>
+</body>
+</html>
